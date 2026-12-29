@@ -1088,18 +1088,22 @@ fn test_impl_iter_compiles()
 fn drop_unreachable_empty_overlapping_strides()
 {
     let drops = Cell::new(0);
-    let elements = (0..5).map(|i| DropCount::new(i, &drops)).collect::<Vec<_>>();
+    let elements = (0..5)
+        .map(|i| DropCount::new(i, &drops))
+        .collect::<Vec<_>>();
     let array = Array::from_shape_vec((2, 4, 0).strides((2, 1, 1)), elements).unwrap();
     drop(array.into_iter());
     assert_eq!(drops.get(), 5);
 
     let drops = Cell::new(0);
-    let elements = (0..4).map(|i| DropCount::new(i, &drops)).collect::<Vec<_>>();
+    let elements = (0..4)
+        .map(|i| DropCount::new(i, &drops))
+        .collect::<Vec<_>>();
     let array = Array::from_shape_vec((0, 4, 2).strides((1, 1, 1)), elements).unwrap();
     drop(array.into_iter());
     assert_eq!(drops.get(), 4);
 
     let empty: Vec<DropCount<'_>> = Vec::new();
-    let array = Array::from_shape_vec((2, 0).strides((1, 1)), empty).unwrap();
+    let array = Array::from_shape_vec((2, 0).strides((0, 0)), empty).unwrap();
     drop(array.into_iter());
 }
